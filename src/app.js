@@ -23,6 +23,7 @@ function createApp({ pool, signingSecret }) {
   });
 
   app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+  app.get('/api/ping', (_req, res) => res.status(200).json({ pong: true }));
   app.get('/healthz', (_req, res) => res.status(200).json({ status: 'ok' }));
   app.get('/api/health/version', (_req, res) => res.status(200).json({ version: APP_VERSION }));
 
