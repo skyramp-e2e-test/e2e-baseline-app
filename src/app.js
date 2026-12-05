@@ -98,6 +98,8 @@ function createApp({ pool, signingSecret }) {
     }
   });
 
+  app.get('/api/time', (_req, res) => res.status(200).json({ now: new Date().toISOString() }));
+
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
   // eslint-disable-next-line no-unused-vars
