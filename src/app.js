@@ -25,6 +25,7 @@ function createApp({ pool, signingSecret }) {
   app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
   app.get('/api/ping', (_req, res) => res.status(200).json({ pong: true }));
   app.get('/healthz', (_req, res) => res.status(200).json({ status: 'ok' }));
+  app.get('/api/uptime', (_req, res) => res.status(200).json({ seconds: Math.round(process.uptime()) }));
   app.get('/api/health/version', (_req, res) => res.status(200).json({ version: APP_VERSION }));
 
   app.get('/', (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
