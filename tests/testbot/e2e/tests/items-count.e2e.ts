@@ -33,7 +33,7 @@ async function getCountResponse(client: SkyrampClient, cookies?: { [name: string
 async function getCount(client: SkyrampClient): Promise<number> {
   const response = await getCountResponse(client);
   assert.strictEqual(response.statusCode, 200, "GET /api/items/count status code");
-  return JSON.parse(response.responseBody).count;
+  return JSON.parse(response.responseBody).total;
 }
 
 async function listItems(client: SkyrampClient): Promise<Array<{ id: number; name: string }>> {
@@ -60,13 +60,13 @@ async function postItem(client: SkyrampClient, body: unknown) {
 }
 
 // contract test for /api/items/count GET
-test("count answers 200 with a JSON object holding only a non-negative integer count", async () => {
+test("count answers 200 with a JSON object holding only a non-negative integer total", async () => {
   // Invocation of Skyramp Client
   const client = new SkyrampClient();
 
   // Expected Response Body
   const expectedCountGetResponseBody = `{
-        "count": 3
+        "total": 3
     }`;
 
   // Execute Request
@@ -75,7 +75,7 @@ test("count answers 200 with a JSON object holding only a non-negative integer c
   // Generated Assertions
   assert.strictEqual(countGetResponse.statusCode, 200, "status code");
   assert.ok(checkSchema(countGetResponse, expectedCountGetResponseBody), "schema should match");
-  assert.notStrictEqual(getResponseValue(countGetResponse, "count"), null, "value should not be null");
+  assert.notStrictEqual(getResponseValue(countGetResponse, "total"), null, "value should not be null");
 
   const contentType = Object.entries(countGetResponse.responseHeaders).find(
     ([name]) => name.toLowerCase() === "content-type"
@@ -83,10 +83,11 @@ test("count answers 200 with a JSON object holding only a non-negative integer c
   assert.ok(String(contentType).startsWith("application/json"), `content-type is JSON, got ${contentType}`);
 
   const body = JSON.parse(countGetResponse.responseBody);
-  assert.deepStrictEqual(Object.keys(body), ["count"], "body has exactly one key, count");
-  assert.strictEqual(typeof body.count, "number", "count is a JSON number, not a string");
-  assert.ok(Number.isInteger(body.count), `count is an integer, got ${body.count}`);
-  assert.ok(body.count >= 0, `count is non-negative, got ${body.count}`);
+  assert.deepStrictEqual(Object.keys(body), ["total"], "body has exactly one key, total");
+  assert.strictEqual(Object.prototype.hasOwnProperty.call(body, "count"), false, "the old count field is gone");
+  assert.strictEqual(typeof body.total, "number", "total is a JSON number, not a string");
+  assert.ok(Number.isInteger(body.total), `total is an integer, got ${body.total}`);
+  assert.ok(body.total >= 0, `total is non-negative, got ${body.total}`);
 });
 
 test("count equals the length of the GET /api/items list", async () => {
@@ -157,8 +158,8 @@ test("count answers the same for an anonymous and a signed-in caller", async () 
   const signedIn = await getCountResponse(client, { session });
   assert.strictEqual(anonymous.statusCode, 200, "anonymous status code");
   assert.strictEqual(signedIn.statusCode, 200, "signed-in status code");
-  const anonymousCount = JSON.parse(anonymous.responseBody).count;
-  const signedInCount = JSON.parse(signedIn.responseBody).count;
+  const anonymousCount = JSON.parse(anonymous.responseBody).total;
+  const signedInCount = JSON.parse(signedIn.responseBody).total;
   assert.strictEqual(typeof anonymousCount, "number", "anonymous count is a number");
   assert.strictEqual(signedInCount, anonymousCount, "signed-in count equals anonymous count");
 });
