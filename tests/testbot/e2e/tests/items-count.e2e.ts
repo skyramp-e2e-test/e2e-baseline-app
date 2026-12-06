@@ -28,7 +28,7 @@ async function getCount(client: SkyrampClient, cookies?: Record<string, string>)
 async function readCount(client: SkyrampClient): Promise<number> {
   const response = await getCount(client);
   assert.strictEqual(response.statusCode, 200, 'count status code');
-  return JSON.parse(response.responseBody).count;
+  return JSON.parse(response.responseBody).total;
 }
 
 async function listItems(client: SkyrampClient): Promise<Array<{ id: number; name: string }>> {
@@ -63,7 +63,7 @@ test.describe('GET /api/items/count', () => {
 
     assert.strictEqual(countGetResponse.statusCode, 200, 'status code');
     assert.match(headerValue(countGetResponse, 'Content-Type'), /^application\/json/, 'content type');
-    assert.deepStrictEqual(JSON.parse(countGetResponse.responseBody), { count: items.length });
+    assert.deepStrictEqual(JSON.parse(countGetResponse.responseBody), { total: items.length });
   });
 
   test('count is a non-negative integer number and the only field', async () => {
@@ -73,10 +73,10 @@ test.describe('GET /api/items/count', () => {
     const countGetResponse = await getCount(client);
     assert.strictEqual(countGetResponse.statusCode, 200, 'status code');
     const body = JSON.parse(countGetResponse.responseBody);
-    assert.deepStrictEqual(Object.keys(body), ['count']);
-    assert.strictEqual(typeof body.count, 'number', 'count is a JSON number, not a string');
-    assert.ok(Number.isInteger(body.count), `count ${body.count} is an integer`);
-    assert.ok(body.count >= 0, `count ${body.count} is not negative`);
+    assert.deepStrictEqual(Object.keys(body), ['total']);
+    assert.strictEqual(typeof body.total, 'number', 'total is a JSON number, not a string');
+    assert.ok(Number.isInteger(body.total), `total ${body.total} is an integer`);
+    assert.ok(body.total >= 0, `total ${body.total} is not negative`);
   });
 
   test('creating items raises the count by exactly the number created', async () => {
@@ -161,7 +161,7 @@ test.describe('GET /api/items/count', () => {
     assert.strictEqual(signedIn.statusCode, 200, 'signed-in status code');
     assert.strictEqual(tampered.statusCode, 200, 'tampered-cookie status code');
     const anonymousBody = JSON.parse(anonymous.responseBody);
-    assert.deepStrictEqual(Object.keys(anonymousBody), ['count']);
+    assert.deepStrictEqual(Object.keys(anonymousBody), ['total']);
     assert.deepStrictEqual(JSON.parse(signedIn.responseBody), anonymousBody, 'signed-in body');
     assert.deepStrictEqual(JSON.parse(tampered.responseBody), anonymousBody, 'tampered-cookie body');
   });
