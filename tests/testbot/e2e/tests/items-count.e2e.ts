@@ -35,9 +35,9 @@ async function readCount(client: SkyrampClient, headers: Record<string, string>)
   });
   assert.strictEqual(response.statusCode, 200, "GET /api/items/count status code");
   const body = parse(response.responseBody);
-  assert.strictEqual(typeof body.count, "number", `count is a JSON number: ${response.responseBody}`);
-  assert.ok(Number.isInteger(body.count), `count is an integer: ${response.responseBody}`);
-  return body.count;
+  assert.strictEqual(typeof body.total, "number", `total is a JSON number: ${response.responseBody}`);
+  assert.ok(Number.isInteger(body.total), `total is an integer: ${response.responseBody}`);
+  return body.total;
 }
 
 async function listItems(client: SkyrampClient, headers: Record<string, string>): Promise<any[]> {
@@ -75,10 +75,11 @@ test("count answers 200 with a JSON integer equal to the number of listed items"
     .join(";");
   assert.match(contentType, /application\/json/, "Content-Type");
   const body = parse(countGetResponse.responseBody);
-  assert.deepStrictEqual(Object.keys(body), ["count"], `body has only count: ${countGetResponse.responseBody}`);
-  assert.strictEqual(typeof body.count, "number", "count is a JSON number, not a string");
-  assert.ok(Number.isInteger(body.count), "count is an integer");
-  assert.strictEqual(body.count, items.length, "count equals the length of GET /api/items");
+  assert.deepStrictEqual(Object.keys(body), ["total"], `body has only total: ${countGetResponse.responseBody}`);
+  assert.ok(!("count" in body), `body no longer has the old count field: ${countGetResponse.responseBody}`);
+  assert.strictEqual(typeof body.total, "number", "total is a JSON number, not a string");
+  assert.ok(Number.isInteger(body.total), "total is an integer");
+  assert.strictEqual(body.total, items.length, "total equals the length of GET /api/items");
 });
 
 test("count goes up by one for each item created", async () => {
@@ -200,7 +201,7 @@ test("count is readable with and without a session and reading it changes nothin
     headers: {},
   });
   assert.strictEqual(anonymousResponse.statusCode, 200, "status code without a session");
-  const anonymousCount = parse(anonymousResponse.responseBody).count;
+  const anonymousCount = parse(anonymousResponse.responseBody).total;
   assert.ok(Number.isInteger(anonymousCount), "count without a session is an integer");
   assert.strictEqual(anonymousCount, itemsBefore.length, "count without a session equals the listed items");
 
@@ -211,7 +212,7 @@ test("count is readable with and without a session and reading it changes nothin
     headers: { Cookie: sessionCookie as string },
   });
   assert.strictEqual(signedInResponse.statusCode, 200, "status code with a session");
-  assert.deepStrictEqual(parse(signedInResponse.responseBody), { count: anonymousCount }, "count with a session");
+  assert.deepStrictEqual(parse(signedInResponse.responseBody), { total: anonymousCount }, "count with a session");
 
   const againResponse = await client.sendRequest({
     url: URL_localhost,
@@ -220,7 +221,7 @@ test("count is readable with and without a session and reading it changes nothin
     headers: {},
   });
   assert.strictEqual(againResponse.statusCode, 200, "status code of the second read");
-  assert.deepStrictEqual(parse(againResponse.responseBody), { count: anonymousCount }, "count on a second read");
+  assert.deepStrictEqual(parse(againResponse.responseBody), { total: anonymousCount }, "count on a second read");
 
   const itemsAfter = await listItems(client, {});
   assert.strictEqual(itemsAfter.length, itemsBefore.length, "reading the count created or removed no items");
