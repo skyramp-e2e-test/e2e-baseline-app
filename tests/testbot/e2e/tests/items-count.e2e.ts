@@ -1,5 +1,5 @@
 // Started from a Skyramp v1.3.56 integration draft (skyramp generate integration rest, playwright, javascript).
-// Checks GET /api/items/count: {"count": <integer>} equal to the number of items GET /api/items returns.
+// Checks GET /api/items/count: {"total": <integer>} equal to the number of items GET /api/items returns.
 //
 // The app has no route that deletes an item, so the items these tests create (named count-probe-<suffix>) stay
 // in the app; .skyramp/cleanup/items-count.sh removes them from the database.
@@ -46,7 +46,7 @@ async function getItems(client: any, headers: { [name: string]: string }): Promi
     return items;
 }
 
-/** GET /api/items/count; asserts 200, a JSON content type and a body that is exactly {"count": <integer>}. */
+/** GET /api/items/count; asserts 200, a JSON content type and a body that is exactly {"total": <integer>}. */
 async function getCount(client: any, headers: { [name: string]: string }, cookies?: { [name: string]: string }): Promise<number> {
     const countGetResponse: Response = await client.sendRequest({
         url: URL_localhost,
@@ -58,10 +58,10 @@ async function getCount(client: any, headers: { [name: string]: string }, cookie
     assert.strictEqual(countGetResponse.statusCode, 200, 'GET /api/items/count status code');
     assert.match(header(countGetResponse, "content-type"), /^application\/json/, 'GET /api/items/count content type');
     const body = JSON.parse(countGetResponse.responseBody || "null");
-    assert.deepStrictEqual(Object.keys(body || {}), ["count"], 'GET /api/items/count body has exactly the key count');
-    assert.strictEqual(typeof body.count, "number", 'count is a JSON number, not a string');
-    assert.ok(Number.isInteger(body.count), `count ${body.count} is an integer`);
-    return body.count;
+    assert.deepStrictEqual(Object.keys(body || {}), ["total"], 'GET /api/items/count body has exactly the key total');
+    assert.strictEqual(typeof body.total, "number", 'total is a JSON number, not a string');
+    assert.ok(Number.isInteger(body.total), `total ${body.total} is an integer`);
+    return body.total;
 }
 
 async function createItem(client: any, headers: { [name: string]: string }): Promise<{ id: number; name: string }> {
