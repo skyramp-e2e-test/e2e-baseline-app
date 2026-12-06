@@ -36,10 +36,11 @@ async function getCount(client: SkyrampClient, headers = authHeaders()): Promise
     assert.strictEqual(response.statusCode, 200, 'status code');
     assert.match(header(response, 'content-type'), /^application\/json/, 'content type');
     const body = JSON.parse(response.responseBody as string);
-    assert.deepStrictEqual(Object.keys(body), ['count'], 'body is {"count": N}');
-    assert.strictEqual(typeof body.count, 'number', 'count is a JSON number');
-    assert.ok(Number.isInteger(body.count), `count ${body.count} is an integer`);
-    return body.count;
+    assert.deepStrictEqual(Object.keys(body), ['total'], 'body is {"total": N}');
+    assert.ok(!('count' in body), 'the old count field is gone');
+    assert.strictEqual(typeof body.total, 'number', 'total is a JSON number');
+    assert.ok(Number.isInteger(body.total), `total ${body.total} is an integer`);
+    return body.total;
 }
 
 async function listItems(client: SkyrampClient): Promise<Array<{ id: number, name: string, created_at: string }>> {
