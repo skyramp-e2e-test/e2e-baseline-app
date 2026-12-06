@@ -36,7 +36,7 @@ async function getCount(client: SkyrampClient, headers: Record<string, string>, 
     });
     assert.strictEqual(countGetResponse.statusCode, 200, `status code of GET ${path}`);
     const body = JSON.parse(countGetResponse.responseBody);
-    return { response: countGetResponse, body, count: body.count };
+    return { response: countGetResponse, body, count: body.total };
 }
 
 async function listItems(client: SkyrampClient, headers: Record<string, string>) {
@@ -79,7 +79,8 @@ test('count answers 200 with a JSON object holding a non-negative integer count'
     // No Cookie header is sent.
     const { response, body, count } = await getCount(client, authHeaders());
     assert.match(headerValue(response, 'content-type'), /^application\/json/, 'content type');
-    assert.deepStrictEqual(Object.keys(body), ['count'], 'body has exactly the key count');
+    assert.deepStrictEqual(Object.keys(body), ['total'], 'body has exactly the key total');
+    assert.strictEqual(body.count, undefined, 'the old key count is gone');
     assert.strictEqual(typeof count, 'number', 'count is a JSON number, not a string');
     assert.ok(Number.isInteger(count), `count ${count} is an integer`);
     assert.ok(count >= 0, `count ${count} is not negative`);
