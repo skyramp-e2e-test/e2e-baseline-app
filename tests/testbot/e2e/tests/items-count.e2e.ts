@@ -37,10 +37,10 @@ async function getCount(client: SkyrampClient): Promise<number> {
     method: 'GET',
   });
   expect(countGetResponse.statusCode, 'GET /api/items/count status').toBe(200);
-  const { count } = body(countGetResponse) as { count: unknown };
-  expect(typeof count, 'count is a JSON number').toBe('number');
-  expect(Number.isInteger(count), 'count is an integer').toBe(true);
-  return count as number;
+  const { total } = body(countGetResponse) as { total: unknown };
+  expect(typeof total, 'total is a JSON number').toBe('number');
+  expect(Number.isInteger(total), 'total is an integer').toBe(true);
+  return total as number;
 }
 
 async function createItem(client: SkyrampClient, name: string): Promise<{ id: number; name: string }> {
@@ -63,7 +63,7 @@ async function createItem(client: SkyrampClient, name: string): Promise<{ id: nu
 }
 
 test.describe('GET /api/items/count', () => {
-  test('answers 200 with a JSON integer count equal to the number of items listed', async () => {
+  test('answers 200 with a JSON integer total equal to the number of items listed', async () => {
     test.setTimeout(30000);
     // Invocation of Skyramp Client
     const client = new SkyrampClient();
@@ -79,11 +79,11 @@ test.describe('GET /api/items/count', () => {
 
     expect(countGetResponse.statusCode).toBe(200);
     expect(header(countGetResponse, 'content-type')).toContain('application/json');
-    const payload = body(countGetResponse) as { count: unknown };
-    expect(Object.keys(payload)).toEqual(['count']);
-    expect(typeof payload.count).toBe('number');
-    expect(Number.isInteger(payload.count)).toBe(true);
-    expect(payload).toEqual({ count: items.length });
+    const payload = body(countGetResponse) as { total: unknown };
+    expect(Object.keys(payload)).toEqual(['total']);
+    expect(typeof payload.total).toBe('number');
+    expect(Number.isInteger(payload.total)).toBe(true);
+    expect(payload).toEqual({ total: items.length });
   });
 
   test('rises by exactly one for each item created', async () => {
@@ -156,9 +156,9 @@ test.describe('GET /api/items/count', () => {
       method: 'GET',
     });
     expect(countGetResponse.statusCode).toBe(200);
-    const { count } = body(countGetResponse) as { count: unknown };
-    expect(typeof count).toBe('number');
-    expect(Number.isInteger(count)).toBe(true);
+    const { total } = body(countGetResponse) as { total: unknown };
+    expect(typeof total).toBe('number');
+    expect(Number.isInteger(total)).toBe(true);
   });
 
   test('ignores query strings and does not serve other methods', async () => {
@@ -174,7 +174,7 @@ test.describe('GET /api/items/count', () => {
       method: 'GET',
     });
     expect(queryResponse.statusCode).toBe(200);
-    expect(body(queryResponse)).toEqual({ count: c0 });
+    expect(body(queryResponse)).toEqual({ total: c0 });
 
     // Request Body
     const countPostRequestBody = `{
