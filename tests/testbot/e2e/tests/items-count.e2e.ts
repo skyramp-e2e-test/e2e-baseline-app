@@ -26,9 +26,9 @@ async function getCount(options: { cookies?: Record<string, string>; queryParams
   });
   assert.strictEqual(response.statusCode, 200, 'status code');
   const body = JSON.parse(response.responseBody);
-  assert.strictEqual(typeof body.count, 'number', 'count is a JSON number');
-  assert.ok(Number.isInteger(body.count), 'count is an integer');
-  return body.count as number;
+  assert.strictEqual(typeof body.total, 'number', 'total is a JSON number');
+  assert.ok(Number.isInteger(body.total), 'total is an integer');
+  return body.total as number;
 }
 
 async function getItems(): Promise<Item[]> {
@@ -57,7 +57,7 @@ async function createItem(name: string) {
   });
 }
 
-test('count answers 200 with a non-negative integer count as JSON', async () => {
+test('count answers 200 with a non-negative integer total as JSON', async () => {
   const countGetResponse = await client.sendRequest({
     url: URL_localhost,
     path: '/api/items/count',
@@ -67,10 +67,11 @@ test('count answers 200 with a non-negative integer count as JSON', async () => 
   assert.strictEqual(countGetResponse.statusCode, 200, 'status code');
   assert.match(countGetResponse.responseHeaders['Content-Type'], /^application\/json/);
   const body = JSON.parse(countGetResponse.responseBody);
-  assert.deepStrictEqual(Object.keys(body), ['count']);
-  assert.strictEqual(typeof body.count, 'number', 'count is a JSON number, not a string');
-  assert.ok(Number.isInteger(body.count), 'count is an integer');
-  assert.ok(body.count >= 0, 'count is not negative');
+  assert.deepStrictEqual(Object.keys(body), ['total']);
+  assert.ok(!('count' in body), 'the old count field is gone');
+  assert.strictEqual(typeof body.total, 'number', 'total is a JSON number, not a string');
+  assert.ok(Number.isInteger(body.total), 'total is an integer');
+  assert.ok(body.total >= 0, 'total is not negative');
 });
 
 test('count equals the number of items the list returns', async () => {
