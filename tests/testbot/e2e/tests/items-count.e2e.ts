@@ -1,5 +1,5 @@
 // Started from a Skyramp v1.3.56 integration-test draft (GET /api/items/count, POST /api/items, GET /api/items).
-// Tests GET /api/items/count: the number of items stored, as a JSON integer.
+// Tests GET /api/items/count: the number of items stored, as a JSON integer in the total field.
 // Tests in this file run one after another (the config does not set fullyParallel), so the item list
 // does not change between a test's reads except through that test's own requests.
 
@@ -69,47 +69,49 @@ async function createItem(name: string) {
 }
 
 test.describe('GET /api/items/count', () => {
-    test('answers 200 with a JSON object whose count equals the length of GET /api/items', async () => {
+    test('answers 200 with a JSON object whose total equals the length of GET /api/items', async () => {
         test.setTimeout(30000);
         const items = await listItems();
         const { response, body } = await getCount();
 
         assert.match(header(response, 'content-type'), /^application\/json/, 'Content-Type');
         assert.ok(body !== null && typeof body === 'object' && !Array.isArray(body), 'body is a JSON object');
-        assert.deepStrictEqual(Object.keys(body), ['count'], 'body has a count key');
-        assert.strictEqual(body.count, items.length, 'count equals the number of items GET /api/items lists');
+        assert.deepStrictEqual(Object.keys(body), ['total'], 'body has a total key');
+        assert.ok(!('count' in body), 'the old count field is gone');
+        assert.strictEqual(body.total, items.length, 'total equals the number of items GET /api/items lists');
     });
 
-    test('count is a non-negative JSON integer, not a string', async () => {
+    test('total is a non-negative JSON integer, not a string', async () => {
         test.setTimeout(30000);
         const { response, body } = await getCount();
 
-        assert.strictEqual(typeof body.count, 'number', `count is a number (raw body ${response.responseBody})`);
-        assert.ok(Number.isInteger(body.count), 'count is an integer');
-        assert.ok(body.count >= 0, 'count is non-negative');
+        assert.strictEqual(typeof body.total, 'number', `total is a number (raw body ${response.responseBody})`);
+        assert.ok(Number.isInteger(body.total), 'total is an integer');
+        assert.ok(body.total >= 0, 'total is non-negative');
+        assert.strictEqual(body.count, undefined, 'the old count field is gone');
     });
 
-    test('count rises by exactly one for each item created', async () => {
+    test('total rises by exactly one for each item created', async () => {
         test.setTimeout(30000);
-        const c0 = (await getCount()).body.count;
+        const c0 = (await getCount()).body.total;
 
         const first = await createItem(uniqueSuffix("count-test-a"));
-        assert.strictEqual((await getCount()).body.count, c0 + 1, 'count after one create');
+        assert.strictEqual((await getCount()).body.total, c0 + 1, 'total after one create');
         let items = await listItems();
         assert.ok(items.some((i: { id: number }) => i.id === first.id), 'first created item is listed');
 
         const second = await createItem(uniqueSuffix("count-test-b"));
-        const c2 = (await getCount()).body.count;
-        assert.strictEqual(c2, c0 + 2, 'count after a second create');
+        const c2 = (await getCount()).body.total;
+        assert.strictEqual(c2, c0 + 2, 'total after a second create');
 
         items = await listItems();
         assert.ok(items.some((i: { id: number }) => i.id === second.id), 'second created item is listed');
-        assert.strictEqual(c2, items.length, 'count equals the length of GET /api/items');
+        assert.strictEqual(c2, items.length, 'total equals the length of GET /api/items');
     });
 
-    test('a refused create (missing or blank name, 400) does not change the count', async () => {
+    test('a refused create (missing or blank name, 400) does not change the total', async () => {
         test.setTimeout(30000);
-        const c0 = (await getCount()).body.count;
+        const c0 = (await getCount()).body.total;
 
         for (const body of ['{}', '{"name":""}', '{"name":"   "}', '{"name":null}', '{"name":123}']) {
             const response = await client.sendRequest({
@@ -120,14 +122,14 @@ test.describe('GET /api/items/count', () => {
                 headers: { "Content-Type": "application/json" },
             });
             assert.strictEqual(response.statusCode, 400, `status code for ${body}`);
-            assert.strictEqual((await getCount()).body.count, c0, `count after refused create ${body}`);
+            assert.strictEqual((await getCount()).body.total, c0, `total after refused create ${body}`);
         }
     });
 
-    test('is readable without signing in and gives signed-in callers the same count', async () => {
+    test('is readable without signing in and gives signed-in callers the same total', async () => {
         test.setTimeout(30000);
         const anonymous = await getCount();
-        assert.strictEqual(typeof anonymous.body.count, 'number', 'anonymous count is a number');
+        assert.strictEqual(typeof anonymous.body.total, 'number', 'anonymous total is a number');
 
         const login = await client.sendRequest({
             url: URL_localhost,
@@ -150,6 +152,7 @@ test.describe('GET /api/items/count', () => {
         assert.strictEqual(me.statusCode, 200, 'session cookie signs the caller in');
 
         const signedIn = await getCount({ session });
-        assert.strictEqual(signedIn.body.count, anonymous.body.count, 'signed-in count equals the anonymous count');
+        assert.strictEqual(signedIn.body.total, anonymous.body.total, 'signed-in total equals the anonymous total');
+        assert.strictEqual(signedIn.body.count, undefined, 'signed-in callers do not get the old count field');
     });
 });
