@@ -98,4 +98,3 @@ function createApp({ pool, signingSecret }) {
 }
 
 module.exports = { createApp };
-// auto-d 22-9: a change that is reverted next
