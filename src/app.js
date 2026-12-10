@@ -21,7 +21,7 @@ function createApp({ pool, signingSecret }) {
     next();
   });
 
-  app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+  app.get('/health', (_req, res) => res.status(200).json({ status: 'ok', service: 'e2e-baseline-app' }));
   app.get('/healthz', (_req, res) => res.status(200).json({ status: 'ok' }));
 
   app.get('/', (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
